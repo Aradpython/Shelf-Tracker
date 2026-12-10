@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}All books · Shelf{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>All books</h1>
+  <p class="page-head__meta">{{ books|length }} book{{ books|length|pluralize }}</p>
+</div>
+
+{% if books %}
+  <ul class="book-grid">
+    {% for book in books %}
+      <a href="{% url 'book-detail' book.isbn %}" style="all: unset;">
+        <li class="book-card">
+          <div class="book-card__cover">
+            {% if book.cover_url %}
+              <img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}" loading="lazy">
+            {% else %}
+              <div class="book-card__placeholder">{{ book.title|first|upper }}</div>
+            {% endif %}
+          </div>
+          <div class="book-card__body">
+            <h2 class="book-card__title">{{ book.title }}</h2>
+            {% if book.author %}
+              <p class="book-card__author">{{ book.author }}</p>
+            {% endif %}
+            {% if book.publication_date %}
+              <p class="book-card__meta">{{ book.publication_date|date:"Y" }}</p>
+            {% endif %}
+          </div>
+        </li>
+      </a>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty">
+    <p>No books yet.</p>
+    <a class="btn btn--primary" href="{% url 'book_add' %}">Add the first one</a>
+  </div>
+{% endif %}
+{% endblock %}

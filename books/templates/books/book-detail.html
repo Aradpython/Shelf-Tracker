@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} · Shelf{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+  <a href="{% url 'books-list' %}">All books</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ book.title }}</span>
+</nav>
+
+<article class="book-detail">
+  <div class="book-detail__cover">
+    {% if book.cover_url %}
+      <img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}">
+    {% else %}
+      <div class="book-detail__placeholder">{{ book.title|first|upper }}</div>
+    {% endif %}
+  </div>
+
+  <div class="book-detail__info">
+    <h1 class="book-detail__title">{{ book.title }}</h1>
+    {% if book.subtitle %}
+      <p class="book-detail__subtitle">{{ book.subtitle }}</p>
+    {% endif %}
+
+    {% if book.author %}
+      <p class="book-detail__author">by {{ book.author }}</p>
+    {% endif %}
+
+    <dl class="book-detail__meta">
+      {% if book.publisher %}
+        <div><dt>Publisher</dt><dd>{{ book.publisher }}</dd></div>
+      {% endif %}
+      {% if book.publication_date %}
+        <div><dt>Published</dt><dd>{{ book.publication_date|date:"F j, Y" }}</dd></div>
+      {% endif %}
+      {% if book.edition_number %}
+        <div><dt>Edition</dt><dd>{{ book.edition_number }}</dd></div>
+      {% endif %}
+      {% if book.page_count %}
+        <div><dt>Pages</dt><dd>{{ book.page_count }}</dd></div>
+      {% endif %}
+      {% if book.isbn %}
+        <div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>
+      {% endif %}
+    </dl>
+
+    {% if book.description %}
+      <div class="book-detail__description">
+        <h2>Description</h2>
+        <p>{{ book.description|linebreaksbr }}</p>
+      </div>
+    {% endif %}
+
+    <div class="book-detail__actions">
+      <a class="btn btn--primary" href="#">Add to shelf</a>
+      <a class="btn" href="{% url 'books-list' %}">Back to books</a>
+    </div>
+  </div>
+</article>
+{% endblock %}
