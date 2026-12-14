@@ -1,7 +1,144 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
-{% block title %}Dashboard · Shelf Tracker{% endblock title %}
+{% block title %}Dashboard · Shelf{% endblock %}
 
 {% block content %}
-Dashboard
-{% endblock content %}
+<div class="page-head">
+  <div>
+    <h1>Hi, {{ user.username }}</h1>
+    <p class="page-head__meta">Here's where your shelf stands.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'books-list' %}">+ Add a book</a>
+</div>
+
+{# ── Stats strip ─────────────────────────────────────────── #}
+<ul class="stat-strip">
+  <li class="stat">
+    <span class="stat__value">{{ total }}</span>
+    <span class="stat__label">On shelf</span>
+  </li>
+  <li class="stat">
+    <span class="stat__value">{{ finished_this_year }}</span>
+    <span class="stat__label">Finished {{ "now"|date:"Y" }}</span>
+  </li>
+  <li class="stat">
+    <span class="stat__value">{{ finished_this_month }}</span>
+    <span class="stat__label">Finished this month</span>
+  </li>
+  <li class="stat">
+    <span class="stat__value">{{ in_progress }}</span>
+    <span class="stat__label">Reading</span>
+  </li>
+  <li class="stat">
+    <span class="stat__value">{{ want }}</span>
+    <span class="stat__label">Want to read</span>
+  </li>
+  <li class="stat">
+    <span class="stat__value">
+      {% if avg_rating %}{{ avg_rating|floatformat:1 }}{% else %}—{% endif %}
+    </span>
+    <span class="stat__label">Avg rating</span>
+  </li>
+</ul>
+
+{# ── Reading goal ────────────────────────────────────────── #}
+{% if goal %}
+  <section class="goal-card">
+    <div class="goal-card__head">
+      <h2>Reading goal {{ "now"|date:"Y" }}</h2>
+      <span class="goal-card__count">{{ finished_this_year }} / {{ goal }}</span>
+    </div>
+    <div class="bar">
+      <div class="bar__fill" style="width: {{ goal_pct }}%"></div>
+    </div>
+    <p class="goal-card__caption">
+      {% if goal_pct >= 100 %}
+        Goal met — nice work.
+      {% elif goal_pct == 0 %}
+        Nothing finished yet this year. The first one's the hardest.
+      {% else %}
+        {{ goal_pct }}% of the way there.
+      {% endif %}
+    </p>
+  </section>
+{% else %}
+  <section class="goal-card goal-card--empty">
+    <p>Set a reading goal for {{ "now"|date:"Y" }}.</p>
+    <a class="btn" href="">Set a goal</a>
+  </section>
+{% endif %}
+
+{# ── Currently reading ───────────────────────────────────── #}
+<section class="dash-section">
+  <div class="dash-section__head">
+    <h2>Currently reading</h2>
+    <a class="dash-section__link" href="">See all</a>
+  </div>
+
+  {% if reading %}
+    <ul class="mini-grid">
+      {% for entry in reading %}
+        <li class="mini-card">
+          <a class="mini-card__link" href="{% url 'book-detail' entry.book.isbn %}">
+            <div class="mini-card__cover">
+              {% if entry.book.cover_url %}
+                <img src="{{ entry.book.cover_url }}" alt="" loading="lazy">
+              {% else %}
+                <span class="mini-card__placeholder">{{ entry.book.title|first|upper }}</span>
+              {% endif %}
+            </div>
+            <div class="mini-card__body">
+              <p class="mini-card__title">{{ entry.book.title }}</p>
+              <p class="mini-card__meta">{{ entry.book.author|default:"—" }}</p>
+            </div>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-note">Nothing in progress. <a href="{% url 'books-list' %}">Pick something up.</a></p>
+  {% endif %}
+</section>
+
+{# ── Recently finished ───────────────────────────────────── #}
+<section class="dash-section">
+  <div class="dash-section__head">
+    <h2>Recently finished</h2>
+    <a class="dash-section__link" href="">See all</a>
+  </div>
+
+  {% if recently_finished %}
+    <ul class="entry-list">
+      {% for entry in recently_finished %}
+        <li class="entry-row">
+          <div class="entry-row__cover">
+            {% if entry.book.cover_url %}
+              <img src="{{ entry.book.cover_url }}" alt="" loading="lazy">
+            {% else %}
+              <span>{{ entry.book.title|first|upper }}</span>
+            {% endif %}
+          </div>
+          <div class="entry-row__main">
+            <a class="entry-row__title" href="{% url 'book-detail' entry.book.isbn %}">
+              {{ entry.book.title }}
+            </a>
+            <p class="entry-row__meta">
+              {{ entry.book.author|default:"—" }}
+              {% if entry.finished_at %} · {{ entry.finished_at|date:"M j, Y" }}{% endif %}
+            </p>
+          </div>
+          <div class="entry-row__rating">
+            {% if entry.rating %}
+              <span class="stars" aria-label="{{ entry.rating }} out of 5">
+                {% for i in "12345" %}{% if forloop.counter <= entry.rating %}★{% else %}☆{% endif %}{% endfor %}
+              </span>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-note">Nothing finished yet. <a href="">Check your shelf.</a></p>
+  {% endif %}
+</section>
+{% endblock %}
