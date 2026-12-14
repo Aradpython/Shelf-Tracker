@@ -81,3 +81,13 @@ def shelf_entry_edit(request, pk):
         'entry':entry,
     }
     return render(request, 'shelf/shelf-entry-edit.html', context)
+
+
+@login_required
+@require_POST
+def shelf_entry_remove(request, pk):
+    entry = get_object_or_404(ShelfEntry, pk=pk, user=request.user)
+    title = entry.book.title
+    entry.delete()
+    messages.success(request, f'Removed "{title}" from your shelf.')
+    return redirect("shelf-list")

@@ -4,15 +4,20 @@
 
 {% block content %}
 <div class="page-head">
-  <h1>All books</h1>
-  <p class="page-head__meta">{{ books|length }} book{{ books|length|pluralize }}</p>
+  <div>
+    <h1>All books</h1>
+    <p class="page-head__meta">{{ books|length }} book{{ books|length|pluralize }}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--primary" href="{% url 'book-search' %}">Search & add</a>
+  </div>
 </div>
 
 {% if books %}
   <ul class="book-grid">
     {% for book in books %}
-      <a href="{% url 'book-detail' book.pk %}" style="all: unset;">
-        <li class="book-card">
+      <li class="book-card">
+        <a class="book-card__link" href="{% url 'book-detail' book.pk %}"  style="all: unset;">
           <div class="book-card__cover">
             {% if book.cover_url %}
               <img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}" loading="lazy">
@@ -29,14 +34,14 @@
               <p class="book-card__meta">{{ book.publication_date|date:"Y" }}</p>
             {% endif %}
           </div>
-        </li>
-      </a>
+        </a>
+      </li>
     {% endfor %}
   </ul>
 {% else %}
   <div class="empty">
     <p>No books yet.</p>
-    <!-- <a class="btn btn--primary" href="">Add the first one</a> -->
+    <a class="btn btn--primary" href="{% url 'book-search' %}">Find your first book</a>
   </div>
 {% endif %}
 {% endblock %}

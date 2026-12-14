@@ -51,14 +51,17 @@
             {% endif %}
           </p>
         </div>
-
         <div class="shelf-row__side">
-          {% if entry.rating %}
-            <span class="stars" aria-label="{{ entry.rating }} out of 5">
-              {% for i in "12345" %}{% if forloop.counter <= entry.rating %}★{% else %}☆{% endif %}{% endfor %}
-            </span>
-          {% endif %}
-          <a class="btn btn--small" href="{% url 'shelf-entry-edit' entry.pk %}">Edit</a>
+          {% if entry.rating %}...stars...{% endif %}
+          <div class="shelf-row__buttons">
+            <a class="btn btn--small" href="{% url 'shelf-entry-edit' entry.pk %}">Edit</a>
+            <form method="post" action="{% url 'shelf-entry-remove' entry.pk %}"
+                  class="inline-form"
+                  onsubmit="return confirm('Remove this book from your shelf?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--small btn--danger">Remove</button>
+            </form>
+          </div>
         </div>
       </li>
     {% endfor %}

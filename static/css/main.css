@@ -815,3 +815,25 @@ body {
   gap: 0.5rem;
   margin-top: 0.25rem;
 }
+
+.btn--danger {
+  background: transparent;
+  border-color: rgba(224, 108, 117, .4);
+  color: #f0a6ab;
+}
+.btn--danger:hover {
+  border-color: #e06c75;
+  background: rgba(224, 108, 117, .1);
+}
+
+.shelf-row__buttons { display: flex; gap: 0.35rem; }
+.inline-form { display: inline; margin: 0; }
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  max-width: 520px;
+}
+.search-form .field__input { flex: 1; }
+.book-card__action { margin-top: 0.5rem; }
