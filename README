@@ -1,0 +1,132 @@
+# Shelf
+
+A personal library tracker built with Django. Search for books via the
+Open Library API, add them to your shelf, track what you're reading, and
+see stats about your reading habits.
+
+## Features
+
+- **Accounts** — sign up, log in, log out, password change
+- **Book search** — look up titles/authors via the Open Library API
+- **Manual add** — add a book by hand if the API doesn't have it
+- **Shelf tracking** — mark books as *Want to read*, *Reading*, or *Finished*
+- **Ratings & reviews** — rate finished books 1–5 stars, leave a review
+- **Shelf filters** — filter by status
+- **Dashboard** — currently reading, recently finished, reading counts
+- **Automatic date stamping** — start/finish dates set on status change
+
+## Stack
+
+- Python 3.12+
+- Django 6.1.4
+- SQLite (development)
+- `requests` for the Open Library API
+- Vanilla HTML/CSS, no frontend framework
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.12 or newer
+- `pip` and `venv`
+
+### Install
+
+```bash
+git clone https://github.com/Aradpython/Shelf-Tracker.git
+cd Library Tracker/
+
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+pip install -r requirements.txt
+```
+
+### Migrate and run
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Open <http://127.0.0.1:8000/>.
+
+## Project layout
+
+```
+.
+├── manage.py
+├── requirements.txt
+├── library_tracker/          # project settings & root URLs
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── users/                    # custom User model, auth views
+├── books/                    # Book model, catalog, Open Library client
+│   ├── openlibrary.py
+│   └── ...
+├── shelf/                    # ShelfEntry model, shelf views
+├── templates/                # shared templates (base.html)
+└── static/
+    └── css/base.css
+```
+
+## Models
+
+- **`User`** — extends `AbstractUser`; adds `bio`, `reading_goal`
+- **`Book`** — shared catalog: title, author, ISBN, cover, publication date,
+  page count, publisher, description
+- **`ShelfEntry`** — one row per (user, book); status, rating, review,
+  start/finish dates
+
+`Book` rows are shared across users. `ShelfEntry` is what makes a book
+"yours" — deleting your entry doesn't delete the book.
+
+## Open Library API
+
+Book search uses the [Open Library Search API](https://openlibrary.org/dev/docs/api/search).
+The client lives in `books/openlibrary.py` and is intentionally defensive:
+any failure (timeout, HTTP error, malformed JSON) returns an empty list so
+the UI can degrade gracefully.
+
+No API key is required.
+
+## Development notes
+
+### Running tests
+
+```bash
+python manage.py test
+```
+
+### Adding a book via the API
+
+1. Go to `/books/search/`
+2. Search for a title or author
+3. Click **Add to shelf** on a result
+
+
+### Admin
+
+Register books and shelf entries via `/admin/`. The custom `User` model
+is registered with the extended `UserAdmin` so `bio` and `reading_goal`
+show up.
+
+## Roadmap
+
+- [x] Auth (signup, login, logout)
+- [x] Book catalog + manual add
+- [x] Shelf tracking with statuses
+- [x] Status transitions with date stamping
+- [x] Remove from shelf
+- [x] Open Library search
+- [ ] Shelf sort, search, pagination
+- [ ] Stats page (books per month/year, average rating, top authors)
+- [ ] Reading goal progress
+- [ ] CSV import/export (Goodreads)
+- [ ] Public shelf pages
+
+## License
+
+[MIT](LICENSE) © 2026 Arad Rezakhani
