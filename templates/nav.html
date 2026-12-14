@@ -14,7 +14,7 @@
           <a class="navbar__link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}"
              href="{% url 'dashboard' %}">Dashboard</a>
           <a class="navbar__link {% if request.resolver_match.url_name == 'shelf' %}is-active{% endif %}"
-             href="">Shelf</a>
+             href="{% url 'shelf-list' %}">Shelf</a>
           <a class="navbar__link {% if request.resolver_match.url_name == 'stats' %}is-active{% endif %}"
              href="">Stats</a>
           <a class="navbar__link {% if request.resolver_match.url_name == 'stats' %}is-active{% endif %}"

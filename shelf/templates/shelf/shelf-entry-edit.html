@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Edit · {{ entry.book.title }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+  <a href="{% url 'shelf-list' %}">My shelf</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ entry.book.title }}</span>
+</nav>
+
+<div class="auth">
+  <div class="auth__card auth__card--wide">
+    <h1 class="auth__title">Edit entry</h1>
+    <p class="auth__subtitle">
+      {{ entry.book.title }}{% if entry.book.author %} · {{ entry.book.author }}{% endif %}
+    </p>
+
+    {% if form.non_field_errors %}
+      <div class="auth__error" role="alert">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="auth__form" novalidate>
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="{{ form.status.id_for_label }}">Status</label>
+        <select name="{{ form.status.name }}"
+                id="{{ form.status.id_for_label }}"
+                class="field__input {% if form.status.errors %}is-invalid{% endif %}">
+          {% for value, label in form.fields.status.choices %}
+            <option value="{{ value }}"
+              {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% for error in form.status.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.rating.id_for_label }}">Rating</label>
+        <select name="{{ form.rating.name }}"
+                id="{{ form.rating.id_for_label }}"
+                class="field__input {% if form.rating.errors %}is-invalid{% endif %}">
+          <option value="">— no rating —</option>
+          {% for value, label in form.fields.rating.choices %}
+            <option value="{{ value }}"
+              {% if form.rating.value == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% for error in form.rating.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.review.id_for_label }}">Review</label>
+        <textarea name="{{ form.review.name }}"
+                  id="{{ form.review.id_for_label }}"
+                  rows="5"
+                  class="field__input field__textarea {% if form.review.errors %}is-invalid{% endif %}">{{ form.review.value|default:'' }}</textarea>
+        {% for error in form.review.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="auth__actions">
+        <button type="submit" class="btn btn--primary">Save changes</button>
+        <a class="btn" href="{% url 'shelf-list' %}">Cancel</a>
+      </div>
+    </form>
+
+    {% if entry.status == "finished" and entry.finished_at %}
+      <p class="auth__alt">Finished on {{ entry.finished_at|date:"F j, Y" }}</p>
+    {% elif entry.started_at %}
+      <p class="auth__alt">Started on {{ entry.started_at|date:"F j, Y" }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

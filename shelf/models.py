@@ -17,6 +17,7 @@ class ShelfEntry(models.Model):
 
     rating = models.PositiveSmallIntegerField(
         null=True, blank=True,
+        choices=[(i, str(i)) for i in range(1, 6)],
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
     review = models.TextField(blank=True)

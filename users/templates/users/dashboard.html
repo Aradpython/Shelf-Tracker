@@ -79,7 +79,7 @@
     <ul class="mini-grid">
       {% for entry in reading %}
         <li class="mini-card">
-          <a class="mini-card__link" href="{% url 'book-detail' entry.book.isbn %}">
+          <a class="mini-card__link" href="{% url 'book-detail' entry.book.pk %}">
             <div class="mini-card__cover">
               {% if entry.book.cover_url %}
                 <img src="{{ entry.book.cover_url }}" alt="" loading="lazy">
@@ -119,7 +119,7 @@
             {% endif %}
           </div>
           <div class="entry-row__main">
-            <a class="entry-row__title" href="{% url 'book-detail' entry.book.isbn %}">
+            <a class="entry-row__title" href="{% url 'book-detail' entry.book.pk %}">
               {{ entry.book.title }}
             </a>
             <p class="entry-row__meta">
@@ -138,7 +138,7 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="empty-note">Nothing finished yet. <a href="">Check your shelf.</a></p>
+    <p class="empty-note">Nothing finished yet. <a href="{% url 'shelf-list' %}">Check your shelf.</a></p>
   {% endif %}
 </section>
 {% endblock %}

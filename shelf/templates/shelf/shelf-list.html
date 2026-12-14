@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}My shelf · Shelf{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My shelf</h1>
+    <p class="page-head__meta">
+      {{ entries|length }} entr{{ entries|length|pluralize:"y,ies" }}
+      {% if current_status %}· {{ current_status|title }}{% endif %}
+    </p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'books-list' %}">+ Add a book</a>
+</div>
+
+{# ── Status filter tabs ── #}
+<nav class="filter-tabs" aria-label="Filter by status">
+  <a class="filter-tab {% if not current_status %}is-active{% endif %}"
+     href="{% url 'shelf-list' %}">All</a>
+  {% for value, label in statuses %}
+    <a class="filter-tab {% if current_status == value %}is-active{% endif %}"
+       href="{% url 'shelf-list' %}?status={{ value }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{# ── Entries ── #}
+{% if entries %}
+  <ul class="shelf-list">
+    {% for entry in entries %}
+      <li class="shelf-row">
+        <a class="shelf-row__cover" href="{% url 'book-detail' entry.book.pk %}">
+          {% if entry.book.cover_url %}
+            <img src="{{ entry.book.cover_url }}" alt="" loading="lazy">
+          {% else %}
+            <span>{{ entry.book.title|first|upper }}</span>
+          {% endif %}
+        </a>
+
+        <div class="shelf-row__main">
+          <a class="shelf-row__title" href="{% url 'book-detail' entry.book.pk %}">
+            {{ entry.book.title }}
+          </a>
+          <p class="shelf-row__author">{{ entry.book.author|default:"—" }}</p>
+          <p class="shelf-row__meta">
+            <span class="badge badge--{{ entry.status }}">{{ entry.get_status_display }}</span>
+            {% if entry.finished_at %}
+              · finished {{ entry.finished_at|date:"M j, Y" }}
+            {% elif entry.started_at %}
+              · started {{ entry.started_at|date:"M j, Y" }}
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="shelf-row__side">
+          {% if entry.rating %}
+            <span class="stars" aria-label="{{ entry.rating }} out of 5">
+              {% for i in "12345" %}{% if forloop.counter <= entry.rating %}★{% else %}☆{% endif %}{% endfor %}
+            </span>
+          {% endif %}
+          <a class="btn btn--small" href="{% url 'shelf-entry-edit' entry.pk %}">Edit</a>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty">
+    <p>
+      {% if current_status %}
+        No books marked "{{ current_status|title }}".
+      {% else %}
+        Your shelf is empty.
+      {% endif %}
+    </p>
+    <a class="btn btn--primary" href="{% url 'books-list' %}">Browse books</a>
+  </div>
+{% endif %}
+{% endblock %}

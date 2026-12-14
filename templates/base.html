@@ -13,8 +13,10 @@
 
   <main class="container">
     {% if messages %}
-      <ul class="messages">
-        {% for m in messages %}<li class="messages__item messages__item--{{ m.tags }}">{{ m }}</li>{% endfor %}
+      <ul class="messages" role="status" aria-live="polite">
+        {% for m in messages %}
+          <li class="messages__item messages__item--{{ m.tags }}">{{ m }}</li>
+        {% endfor %}
       </ul>
     {% endif %}
     {% block content %}{% endblock %}

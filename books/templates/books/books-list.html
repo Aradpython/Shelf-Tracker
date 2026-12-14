@@ -11,7 +11,7 @@
 {% if books %}
   <ul class="book-grid">
     {% for book in books %}
-      <a href="{% url 'book-detail' book.isbn %}" style="all: unset;">
+      <a href="{% url 'book-detail' book.pk %}" style="all: unset;">
         <li class="book-card">
           <div class="book-card__cover">
             {% if book.cover_url %}
@@ -36,7 +36,7 @@
 {% else %}
   <div class="empty">
     <p>No books yet.</p>
-    <a class="btn btn--primary" href="{% url 'book_add' %}">Add the first one</a>
+    <!-- <a class="btn btn--primary" href="">Add the first one</a> -->
   </div>
 {% endif %}
 {% endblock %}

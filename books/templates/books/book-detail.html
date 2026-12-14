@@ -54,7 +54,15 @@
     {% endif %}
 
     <div class="book-detail__actions">
-      <a class="btn btn--primary" href="#">Add to shelf</a>
+      {% if entry %}
+        <span class="badge badge--{{ entry.status }}">{{ entry.get_status_display }}</span>
+        <a class="btn" href="{% url 'shelf-entry-edit' entry.pk %}">Edit Progress</a>
+      {% else %}
+        <form method="post" action="{% url 'add-book-to-shelf' book.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--primary">Add to shelf</button>
+        </form>
+      {% endif %}
       <a class="btn" href="{% url 'books-list' %}">Back to books</a>
     </div>
   </div>
