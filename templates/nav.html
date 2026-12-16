@@ -13,11 +13,11 @@
         {% if user.is_authenticated %}
           <a class="navbar__link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}"
              href="{% url 'dashboard' %}">Dashboard</a>
-          <a class="navbar__link {% if request.resolver_match.url_name == 'shelf' %}is-active{% endif %}"
+          <a class="navbar__link {% if request.resolver_match.url_name == 'shelf-list' %}is-active{% endif %}"
              href="{% url 'shelf-list' %}">Shelf</a>
           <a class="navbar__link {% if request.resolver_match.url_name == 'stats' %}is-active{% endif %}"
-             href="">Stats</a>
-          <a class="navbar__link {% if request.resolver_match.url_name == 'stats' %}is-active{% endif %}"
+             href="{% url 'stats' %}">Stats</a>
+          <a class="navbar__link {% if request.resolver_match.url_name == 'books-list' %}is-active{% endif %}"
              href="{% url 'books-list' %}">Books</a>
           <a class="navbar__cta" href="{% url 'books-list' %}">+ Add book</a>
 

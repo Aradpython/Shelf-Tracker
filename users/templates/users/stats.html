@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Stats · Shelf{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Reading stats</h1>
+    <p class="page-head__meta">Your shelf at a glance</p>
+  </div>
+</div>
+
+{% if has_data %}
+
+  {# ── Headline numbers ── #}
+  <ul class="stat-strip">
+    <li class="stat">
+      <span class="stat__value">{{ finished_total }}</span>
+      <span class="stat__label">Books finished</span>
+    </li>
+    <li class="stat">
+      <span class="stat__value">{{ finished_this_year }}</span>
+      <span class="stat__label">Finished in {{ year }}</span>
+    </li>
+    <li class="stat">
+      <span class="stat__value">{% if avg_rating %}{{ avg_rating|floatformat:1 }}{% else %}—{% endif %}</span>
+      <span class="stat__label">Avg rating</span>
+    </li>
+    <li class="stat">
+      <span class="stat__value">{{ pages_read|default:0 }}</span>
+      <span class="stat__label">Pages read</span>
+    </li>
+    <li class="stat">
+      <span class="stat__value">{{ streak }}</span>
+      <span class="stat__label">Month streak</span>
+    </li>
+  </ul>
+
+  {# ── Books finished per month (current year) ── #}
+  <section class="stats-section">
+    <h2 class="stats-section__title">Finished per month · {{ year }}</h2>
+    {% if max_monthly %}
+      <div class="bar-chart">
+        {% for m in monthly %}
+          <div class="bar-chart__col">
+            <div class="bar-chart__bar-wrap">
+              <div class="bar-chart__bar"
+                   style="height: {% widthratio m.count max_monthly 100 %}%"
+                   title="{{ m.count }} book{{ m.count|pluralize }}">
+                {% if m.count %}<span class="bar-chart__value">{{ m.count }}</span>{% endif %}
+              </div>
+            </div>
+            <span class="bar-chart__label">{{ m.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-note">Nothing finished yet this year.</p>
+    {% endif %}
+  </section>
+
+  {# ── Books finished per year ── #}
+  <section class="stats-section">
+    <h2 class="stats-section__title">Finished per year</h2>
+    {% if yearly %}
+      <ul class="hbar-list">
+        {% for y in yearly %}
+          <li class="hbar">
+            <span class="hbar__label">{{ y.year }}</span>
+            <span class="hbar__track">
+              <span class="hbar__fill" style="width: {% widthratio y.count max_yearly 100 %}%"></span>
+            </span>
+            <span class="hbar__value">{{ y.count }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-note">No finished books yet.</p>
+    {% endif %}
+  </section>
+
+  <div class="stats-grid">
+    {# ── Status breakdown ── #}
+    <section class="stats-section">
+      <h2 class="stats-section__title">By status</h2>
+      <ul class="breakdown">
+        {% for s in status_breakdown %}
+          <li class="breakdown__row">
+            <span class="badge badge--{{ s.status }}">{{ s.label }}</span>
+            <span class="breakdown__count">{{ s.count }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {# ── Top authors ── #}
+    <section class="stats-section">
+      <h2 class="stats-section__title">Top authors</h2>
+      {% if top_authors %}
+        <ul class="breakdown">
+          {% for a in top_authors %}
+            <li class="breakdown__row">
+              <span class="breakdown__name">{{ a.author|default:"Unknown" }}</span>
+              <span class="breakdown__count">{{ a.count }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-note">No authors yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# ── Extremes ── #}
+  {% if longest_book or shortest_book %}
+    <div class="stats-grid">
+      {% if longest_book %}
+        <section class="stats-section">
+          <h2 class="stats-section__title">Longest book</h2>
+          <p class="extreme">
+            <a href="{% url 'book-detail' longest_book.book.pk %}">{{ longest_book.book.title }}</a>
+            <span class="extreme__meta">{{ longest_book.book.page_count }} pages</span>
+          </p>
+        </section>
+      {% endif %}
+      {% if shortest_book %}
+        <section class="stats-section">
+          <h2 class="stats-section__title">Shortest book</h2>
+          <p class="extreme">
+            <a href="{% url 'book-detail' shortest_book.book.pk %}">{{ shortest_book.book.title }}</a>
+            <span class="extreme__meta">{{ shortest_book.book.page_count }} pages</span>
+          </p>
+        </section>
+      {% endif %}
+    </div>
+  {% endif %}
+
+{% else %}
+  <div class="empty">
+    <p>No stats yet — finish a book to see your numbers.</p>
+    <a class="btn btn--primary" href="{% url 'shelf-list' %}">Go to my shelf</a>
+  </div>
+{% endif %}
+{% endblock %}
