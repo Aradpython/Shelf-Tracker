@@ -2,17 +2,30 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
 from django.shortcuts import render, redirect
+from django.core.paginator import Paginator
 from django.contrib import messages
 from .forms import ShelfEntryForm
 from django.utils import timezone
 from django.urls import reverse
+from django.db.models import Q
 from .models import ShelfEntry
 from books.models import Book
 
+DEFAULT_SORT = "-created_at"
+SORT_OPTIONS = [
+    ("-created_at", "Recently added"),
+    ("-finished_at", "Recently finished"),
+    ("title", "Title A–Z"),
+    ("author", "Author A–Z"),
+    ("-rating", "Highest rated"),
+]
 
 @login_required
 def shelf_list(request):
-    status = request.GET.get('status')
+    status = request.GET.get("status")
+    query = request.GET.get("q", "").strip()
+    sort = request.GET.get("sort", DEFAULT_SORT)
+
     entries = ShelfEntry.objects.filter(user=request.user).select_related("book")
 
     if status in dict(ShelfEntry.Status.choices):
@@ -20,10 +33,34 @@ def shelf_list(request):
     else:
         status = None
 
+    if query:
+        entries = entries.filter(
+            Q(book__title__icontains=query)
+            | Q(book__author__icontains=query)
+            | Q(review__icontains=query)
+        )
+
+    valid_sorts = {value for value, _ in SORT_OPTIONS}
+    if sort not in valid_sorts:
+        sort = DEFAULT_SORT
+
+    if sort in ("title", "author"):
+        entries = entries.order_by(f"book__{sort}")
+    else:
+        entries = entries.order_by(sort)
+
+    paginator = Paginator(entries, 12)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     context = {
-        "entries": entries,
+        "entries": page_obj.object_list,
+        "page_obj": page_obj,
         "current_status": status,
         "statuses": ShelfEntry.Status.choices,
+        "query": query,
+        "current_sort": sort,
+        "default_sort": DEFAULT_SORT,
+        "sort_options": SORT_OPTIONS,
     }
     return render(request, 'shelf/shelf-list.html', context)
 

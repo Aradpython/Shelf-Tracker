@@ -29,7 +29,7 @@ def book_detail(request, pk):
 
 def book_search(request):
     query = request.GET.get("q", "").strip()
-    results = ol_search(query) if query else []
+    results = ol_search(query, 24) if query else []
     return render(request, "books/book-search.html", {
         "query": query,
         "results": results,

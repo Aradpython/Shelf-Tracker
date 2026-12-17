@@ -19,7 +19,7 @@
              href="">Stats</a>
           <a class="navbar__link {% if request.resolver_match.url_name == 'stats' %}is-active{% endif %}"
              href="{% url 'books-list' %}">Books</a>
-          <a class="navbar__cta" href="">+ Add book</a>
+          <a class="navbar__cta" href="{% url 'books-list' %}">+ Add book</a>
 
           <div class="navbar__spacer"></div>
         

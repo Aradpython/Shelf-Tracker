@@ -7,8 +7,10 @@
   <div>
     <h1>My shelf</h1>
     <p class="page-head__meta">
-      {{ entries|length }} entr{{ entries|length|pluralize:"y,ies" }}
-      {% if current_status %}· {{ current_status|title }}{% endif %}
+      {% with total=page_obj.paginator.count %}
+        {{ total }} entr{{ total|pluralize:"y,ies" }}
+        {% if current_status %}· {{ current_status|title }}{% endif %}
+      {% endwith %}
     </p>
   </div>
   <a class="btn btn--primary" href="{% url 'books-list' %}">+ Add a book</a>
@@ -17,12 +19,40 @@
 {# ── Status filter tabs ── #}
 <nav class="filter-tabs" aria-label="Filter by status">
   <a class="filter-tab {% if not current_status %}is-active{% endif %}"
-     href="{% url 'shelf-list' %}">All</a>
+     href="{% url 'shelf-list' %}{% if query or current_sort %}?{% if query %}q={{ query|urlencode }}{% endif %}{% if query and current_sort %}&{% endif %}{% if current_sort %}sort={{ current_sort }}{% endif %}{% endif %}">All</a>
   {% for value, label in statuses %}
     <a class="filter-tab {% if current_status == value %}is-active{% endif %}"
-       href="{% url 'shelf-list' %}?status={{ value }}">{{ label }}</a>
+       href="{% url 'shelf-list' %}?status={{ value }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">{{ label }}</a>
   {% endfor %}
 </nav>
+
+{# ── Search + sort bar ── #}
+<form method="get" action="{% url 'shelf-list' %}" class="toolbar">
+  {% if current_status %}<input type="hidden" name="status" value="{{ current_status }}">{% endif %}
+
+  <div class="toolbar__search">
+    <svg class="toolbar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </svg>
+    <input type="search" name="q" value="{{ query }}"
+           placeholder="Search title, author, or review…"
+           class="toolbar__input" aria-label="Search shelf">
+  </div>
+
+  <div class="toolbar__sort">
+    <label for="sort" class="toolbar__label">Sort</label>
+    <select name="sort" id="sort" class="toolbar__select" onchange="this.form.submit()">
+      {% for value, label in sort_options %}
+        <option value="{{ value }}" {% if current_sort == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <button type="submit" class="toolbar__btn">Search</button>
+  {% if query or current_status or current_sort != default_sort %}
+    <a class="toolbar__clear" href="{% url 'shelf-list' %}" title="Clear filters">Clear</a>
+  {% endif %}
+</form>
 
 {# ── Entries ── #}
 {% if entries %}
@@ -52,7 +82,11 @@
           </p>
         </div>
         <div class="shelf-row__side">
-          {% if entry.rating %}...stars...{% endif %}
+          {% if entry.rating %}
+            <span class="stars" aria-label="{{ entry.rating }} out of 5">
+              {% for i in "12345" %}{% if forloop.counter <= entry.rating %}★{% else %}☆{% endif %}{% endfor %}
+            </span>
+          {% endif %}
           <div class="shelf-row__buttons">
             <a class="btn btn--small" href="{% url 'shelf-entry-edit' entry.pk %}">Edit</a>
             <form method="post" action="{% url 'shelf-entry-remove' entry.pk %}"
@@ -66,10 +100,26 @@
       </li>
     {% endfor %}
   </ul>
+
+  {# ── Pagination ── #}
+  {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Pagination">
+      {% if page_obj.has_previous %}
+        <a class="btn btn--small" href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if current_status %}status={{ current_status }}&{% endif %}sort={{ current_sort }}&page={{ page_obj.previous_page_number }}">← Prev</a>
+      {% endif %}
+      <span class="pagination__info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="btn btn--small" href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if current_status %}status={{ current_status }}&{% endif %}sort={{ current_sort }}&page={{ page_obj.next_page_number }}">Next →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
 {% else %}
   <div class="empty">
     <p>
-      {% if current_status %}
+      {% if query %}
+        No results for “{{ query }}”.
+      {% elif current_status %}
         No books marked "{{ current_status|title }}".
       {% else %}
         Your shelf is empty.
